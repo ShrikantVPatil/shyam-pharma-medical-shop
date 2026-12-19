@@ -113,7 +113,26 @@ def create_bill(
         "payment_status": "Paid"
     }
 
+@router.get("")
+def get_bills(current_user: dict = Depends(require_role("admin", "pharmacist"))):
+    with engine.connect() as connection:
+        result = connection.execute(text("""
+            SELECT id, total_amount, payment_method, payment_status, bill_date
+            FROM bills
+            ORDER BY id DESC
+        """))
 
+        return [
+            {
+                "id": row.id,
+                "total_amount": float(row.total_amount),
+                "payment_method": row.payment_method,
+                "payment_status": row.payment_status,
+                "bill_date": str(row.bill_date)
+            }
+            for row in result
+        ]
+        
 # Retrieve a bill and its items
 @router.get("/{bill_id}")
 def get_bill(
