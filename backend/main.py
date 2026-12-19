@@ -15,8 +15,15 @@ from backend.reports import router as reports_router
 
 app = FastAPI()
 
-app.add_middleware(
-    CORSMiddleware,
+app.include_router(auth_router)
+app.include_router(medicines_router)
+app.include_router(inventory_router)
+app.include_router(sales_router)
+app.include_router(billing_router)
+app.include_router(reports_router)
+
+app = CORSMiddleware(
+    app=app,
     allow_origins=[
         "https://shyam-pharma-medical-shop.onrender.com"
     ],
@@ -24,12 +31,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-app.include_router(auth_router)
-app.include_router(medicines_router)
-app.include_router(inventory_router)
-app.include_router(sales_router)
-app.include_router(billing_router)
-app.include_router(reports_router)
 
 from datetime import date
 from pydantic import BaseModel
